@@ -12,14 +12,14 @@ VisionLab is a locally running object-detection web app powered by a custom-trai
 
 ## Screenshots
 
-### Cap detection
-![VisionLab detecting a cap](screenshots/Screenshot%202026-12-17%20225239.png)
-
 ### Shoe detection
-![VisionLab detecting shoes](screenshots/Screenshot%202026-12-17%20225255.png)
+![VisionLab detecting shoes](screenshots/Screenshot%202026-12-17%20225239.png)
 
 ### Hand detection
-![VisionLab detecting a hand](screenshots/Screenshot%202026-12-17%20225310.png)
+![VisionLab detecting a hand](screenshots/Screenshot%202026-12-17%20225255.png)
+
+### Cap detection
+![VisionLab detecting a cap](screenshots/Screenshot%202026-12-17%20225310.png)
 
 ## Project structure
 
@@ -30,9 +30,9 @@ VisionLab/
 ├── requirements.txt
 ├── START_VISIONLAB.bat
 ├── screenshots/
-│   ├── Screenshot 2026-12-17 225239.png
-│   ├── Screenshot 2026-12-17 225255.png
-│   └── Screenshot 2026-12-17 225310.png
+│   ├── Screenshot 2026-12-17 225239.png  # Shoes
+│   ├── Screenshot 2026-12-17 225255.png  # Hands
+│   └── Screenshot 2026-12-17 225310.png  # Cap
 └── templates/
     └── index.html
 ```
