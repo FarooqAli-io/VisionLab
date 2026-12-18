@@ -12,19 +12,27 @@ VisionLab is a locally running object-detection web app powered by a custom-trai
 
 ## Screenshots
 
-The project screenshots are included in the downloadable project package. Add the three files to `screenshots/` to display them here:
-- `screenshots/01-cap-detection.webp`
-- `screenshots/02-shoes-detection.webp`
-- `screenshots/03-hand-detection.webp`
+### Cap detection
+![VisionLab detecting a cap](screenshots/Screenshot%202026-12-17%20225239.png)
+
+### Shoe detection
+![VisionLab detecting shoes](screenshots/Screenshot%202026-12-17%20225255.png)
+
+### Hand detection
+![VisionLab detecting a hand](screenshots/Screenshot%202026-12-17%20225310.png)
 
 ## Project structure
 
 ```text
 VisionLab/
 ├── app.py
-├── weights.pt                 # Add the trained checkpoint (not uploaded in this commit)
+├── weights.pt                 # Add the trained checkpoint locally
 ├── requirements.txt
 ├── START_VISIONLAB.bat
+├── screenshots/
+│   ├── Screenshot 2026-12-17 225239.png
+│   ├── Screenshot 2026-12-17 225255.png
+│   └── Screenshot 2026-12-17 225310.png
 └── templates/
     └── index.html
 ```
@@ -32,7 +40,7 @@ VisionLab/
 ## Run on Windows
 
 1. Install Python 3.10–3.13 and ensure the Python Launcher (`py`) is available.
-2. Download or clone this repository.
+2. Clone or download this repository.
 3. Place your trained `weights.pt` file beside `app.py`.
 4. Double-click `START_VISIONLAB.bat`.
 5. Open **http://127.0.0.1:5000** in your browser.
@@ -60,7 +68,7 @@ py app.py
 
 - Detection runs locally; this repository is not a hosted public web app.
 - The first installation requires an internet connection.
-- The trained checkpoint is approximately 22.5 MB and must currently be added separately as `weights.pt`.
+- The trained checkpoint (`weights.pt`) is not included in the repository yet; add it beside `app.py` before running the app.
 - Uploaded media and generated results are stored in local `uploads/` and `outputs/` folders.
 
 ## Author
