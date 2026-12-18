@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisionLab | Object Detector</title>
+<style>
+:root{--bg:#101827;--panel:#192438;--panel2:#111c2d;--line:#2b3b55;--text:#f3f6fc;--muted:#a8b4c8;--blue:#8eabff;--mint:#72dfcf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+main{width:min(1050px,calc(100% - 32px));margin:36px auto}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}
+.brand{font-size:22px;font-weight:700}.brand span{color:var(--mint)}.pill{font-size:12px;color:var(--mint);border:1px solid #315b5a;border-radius:30px;padding:8px 12px}
+h1{font-size:clamp(27px,4vw,38px);margin:0 0 9px}.lead{color:var(--muted);line-height:1.5;margin:0 0 25px}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:21px}
+h2{font-size:17px;margin:0 0 7px}.hint{font-size:13px;color:var(--muted);margin:0 0 17px;line-height:1.5}
+.upload{min-height:270px;border:2px dashed #526584;border-radius:13px;background:var(--panel2);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;overflow:hidden}
+.upload:hover{border-color:var(--blue)}.upload-inner{color:var(--muted);font-size:14px}.upload-icon{font-size:34px;color:var(--blue);margin-bottom:12px}
+.upload strong{display:block;color:var(--text);font-size:16px;margin-bottom:7px}#imagePreview,#videoPreview{display:none;max-width:100%;max-height:340px;border-radius:9px}#fileInput{display:none}
+.file-name{color:var(--muted);font-size:12px;margin-top:10px;overflow-wrap:anywhere}.classes{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+.class{background:#22324c;border:1px solid #354a69;border-radius:30px;padding:8px 11px;font-size:13px}.class i{display:inline-block;width:7px;height:7px;background:var(--mint);border-radius:50%;margin-right:7px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}button{border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer}
+.primary{background:linear-gradient(110deg,var(--blue),var(--mint));color:#101827}.secondary{background:#2a3953;color:var(--text)}button:disabled{opacity:.45;cursor:not-allowed}
+.result{min-height:270px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);display:grid;place-items:center;padding:15px;text-align:center;color:var(--muted);font-size:14px}
+#resultMedia{width:100%}#resultMedia img,#resultMedia video{width:100%;max-height:350px;object-fit:contain;border-radius:9px}
+.status{margin-top:13px;padding:11px 12px;border-radius:9px;background:#22314a;color:var(--muted);font-size:12px;line-height:1.5}
+.status.error{background:#482b39;color:#ffc0cb}.status.ok{background:#1c403d;color:#a6f3df}
+@media(max-width:760px){.grid{grid-template-columns:1fr}main{margin:22px auto}header{gap:12px;align-items:flex-start;flex-direction:column}}
+</style></head><body><main>
+<header><div class="brand">Vision<span>Lab</span></div><div class="pill">MY CUSTOM YOLO PROJECT</div></header>
+<h1>Object Detection</h1><p class="lead">Upload a photo or a video.</p>
+<div class="grid"><section class="card"><h2>1. Choose a file</h2><p class="hint">Select an image or a recorded video from your laptop.</p>
+<label class="upload" id="dropZone" for="fileInput"><div class="upload-inner" id="uploadMessage"><div class="upload-icon">＋</div><strong>Click to upload or drop a file here</strong>JPG, PNG, MP4 or MOV</div><img id="imagePreview" alt="Selected image preview"><video id="videoPreview" controls></video></label>
+<input id="fileInput" type="file" accept="image/*,video/*"><div class="file-name" id="fileName"></div>
+<div class="classes"><span class="class"><i></i>Caps</span><span class="class"><i></i>Hands</span><span class="class"><i></i>Glasses</span><span class="class"><i></i>Plant pot</span><span class="class"><i></i>Shoes</span></div>
+<div class="actions"><button class="primary" id="detectBtn" disabled>Run detection</button><button class="secondary" id="clearBtn">Clear</button></div>
+<div class="status" id="status">Choose a photo or video, then click Run detection.</div></section>
+<section class="card"><h2>2. Detection result</h2><p class="hint">The processed image or video will show here.</p>
+<div class="result" id="resultBox"><div id="emptyText">Your result will appear here after detection.</div><div id="resultMedia"></div></div></section></div></main>
+<script>
+const input=document.getElementById('fileInput'),imagePreview=document.getElementById('imagePreview'),videoPreview=document.getElementById('videoPreview'),uploadMessage=document.getElementById('uploadMessage'),fileName=document.getElementById('fileName'),detectBtn=document.getElementById('detectBtn'),statusBox=document.getElementById('status'),dropZone=document.getElementById('dropZone');
+let selectedFile=null,previewUrl=null;function status(message,type=''){statusBox.textContent=message;statusBox.className='status '+type}
+function chooseFile(file){if(!file)return;if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){status('Please choose an image or video.','error');return}selectedFile=file;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);imagePreview.style.display='none';videoPreview.style.display='none';if(file.type.startsWith('image/')){imagePreview.src=previewUrl;imagePreview.style.display='block'}else{videoPreview.src=previewUrl;videoPreview.style.display='block'}uploadMessage.style.display='none';fileName.textContent=file.name+' · '+(file.size/1048576).toFixed(2)+' MB';detectBtn.disabled=false;status('File selected. The preview is ready.')}
+input.addEventListener('change',e=>chooseFile(e.target.files[0]));['dragover','dragenter'].forEach(ev=>dropZone.addEventListener(ev,e=>{e.preventDefault();dropZone.style.borderColor='#8eabff'}));['dragleave','drop'].forEach(ev=>dropZone.addEventListener(ev,e=>{e.preventDefault();dropZone.style.borderColor=''}));dropZone.addEventListener('drop',e=>chooseFile(e.dataTransfer.files[0]));
+document.getElementById('clearBtn').addEventListener('click',()=>{selectedFile=null;input.value='';if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;imagePreview.style.display='none';videoPreview.style.display='none';uploadMessage.style.display='block';fileName.textContent='';detectBtn.disabled=true;document.getElementById('resultMedia').innerHTML='';document.getElementById('emptyText').style.display='block';status('Choose a file to begin.')});
+detectBtn.addEventListener('click',async()=>{if(!selectedFile)return;const data=new FormData();data.append('file',selectedFile);detectBtn.disabled=true;status('Sending file to your Python model…');try{const response=await fetch('/predict',{method:'POST',body:data});const result=await response.json();if(!response.ok)throw new Error(result.error||'Python server returned '+response.status);if(!result.result_url)throw new Error('No result_url was returned by the Python server.');const isVideo=/\.(mp4|mov|webm|avi|m4v|mkv)(\?|$)/i.test(result.result_url);const media=document.createElement(isVideo?'video':'img');media.src=result.result_url;if(isVideo)media.controls=true;document.getElementById('resultMedia').replaceChildren(media);document.getElementById('emptyText').style.display='none';status('Detection finished.','ok')}catch(err){status('Detection failed. '+err.message,'error')}finally{detectBtn.disabled=!selectedFile}});
+</script></body></html>
